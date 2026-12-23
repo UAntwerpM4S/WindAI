@@ -512,7 +512,7 @@ model:
     num_chunks: 2
     mlp_hidden_ratio: 2
     num_heads: 8
-    window_size: 256
+    window_size: 512
     dropout_p: 0.0
     attention_implementation: flash_attention
     qk_norm: false

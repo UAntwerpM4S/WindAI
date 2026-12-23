@@ -110,3 +110,4 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 out = OUT_DIR / f"curve_{FARM}.png"
 fig.savefig(out, dpi=160)
 print(f"wrote {out}")
+
