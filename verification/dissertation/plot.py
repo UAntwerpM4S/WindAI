@@ -3,10 +3,10 @@
 
     python verification/dissertation/plot.py
 
-    rmse.png            RMSE against lead time, every variable
+    rmse.png, mae.png   RMSE and MAE against lead time, every variable
     extremes.png        RMSE and bias against lead time over the 5 % strongest winds of each cell
     bias_<var>.png      bias maps, models x leads
-    rmse_diff_<var>.png RMSE maps of the GNN and the Transformer minus the GraphTransformer
+    rmse_diff_<var>.png maps of the RMSE differences between models
 """
 
 from pathlib import Path
@@ -26,7 +26,11 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "figures"
-STYLE = {"GNN": ("#257de0", "o"), "GraphTransformer": ("#f47230", "s"), "Transformer": ("#00b894", "^")}
+# colour = architecture, dashed = trained with MAE
+STYLE = {"GraphTransformer": ("#f47230", "s", "-"), "Transformer": ("#00b894", "^", "-"),
+         "GraphTransformerMAE": ("#f47230", "s", "--"), "TransformerMAE": ("#00b894", "^", "--")}
+PAIRS = [("Transformer", "GraphTransformer"), ("GraphTransformerMAE", "GraphTransformer"),
+         ("TransformerMAE", "Transformer"), ("TransformerMAE", "GraphTransformerMAE")]
 UNIT = {"ws10": "m/s", "ws100": "m/s", "t2m": "K", "msl": "Pa", "z_500": "m²/s²", "t_850": "K", "q_700": "g/kg"}
 SCALE = {"q_700": 1000}                 # kg/kg -> g/kg
 WINDS = ["ws10", "ws100"]
@@ -39,11 +43,13 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes
 
 
 def lines(ax, table, var, score, title):
-    for m, (color, marker) in STYLE.items():
+    for m, (color, marker, dash) in STYLE.items():
         t = table[(table.model == m) & (table.variable == var)].sort_values("lead_h")
-        ax.plot(t.lead_h, t[score] * SCALE.get(var, 1), color=color, marker=marker, lw=1.6, ms=4.5, mec="white",
+        if t.empty:
+            continue
+        ax.plot(t.lead_h, t[score] * SCALE.get(var, 1), color=color, marker=marker, ls=dash, lw=1.6, ms=4.5, mec="white",
                 mew=0.6, label=m)
-    ax.set(title=title, xlabel="Lead time (h)", ylabel=f"{'Bias' if 'bias' in score else 'RMSE'} ({UNIT[var]})",
+    ax.set(title=title, xlabel="Lead time (h)", ylabel=f"{'Bias' if 'bias' in score else score[:4].upper()} ({UNIT[var]})",
            xticks=range(6, 37, 6))
 
 
@@ -76,17 +82,18 @@ def maps(fields, rows, cols, lat, lon, label, path):
 def main():
     OUT.mkdir(exist_ok=True)
     table = pd.read_csv(HERE / "scores/rmse.csv")
-    score = {m: xr.open_dataset(HERE / f"scores/maps_{m}.nc") for m in STYLE}
+    score = {m: xr.open_dataset(HERE / f"scores/maps_{m}.nc") for m in STYLE if m in set(table.model)}
     first = next(iter(score.values()))
     lat, lon = first.latitude.values, (first.longitude.values + 180) % 360 - 180
 
-    fig, axs = plt.subplots(2, 4, figsize=(12, 5.6), layout="constrained")
-    for ax, var in zip(axs.flat, UNIT):
-        lines(ax, table, var, "rmse", var)
-    axs.flat[-1].axis("off")
-    axs.flat[-1].legend(*axs.flat[0].get_legend_handles_labels(), loc="center", frameon=False)
-    fig.savefig(OUT / "rmse.png")
-    plt.close(fig)
+    for name in ("rmse", "mae"):
+        fig, axs = plt.subplots(2, 4, figsize=(12, 5.6), layout="constrained")
+        for ax, var in zip(axs.flat, UNIT):
+            lines(ax, table, var, name, var)
+        axs.flat[-1].axis("off")
+        axs.flat[-1].legend(*axs.flat[0].get_legend_handles_labels(), loc="center", frameon=False)
+        fig.savefig(OUT / f"{name}.png")
+        plt.close(fig)
 
     fig, axs = plt.subplots(2, 2, figsize=(7.5, 5.8), layout="constrained")
     for i, var in enumerate(WINDS):
@@ -99,11 +106,13 @@ def main():
     leads = [f"+{h} h" for h in MAP_LEADS]
     for var in WINDS:
         get = lambda m, s, h: score[m][s].sel(variable=var, lead=h).values
-        maps([[get(m, "bias", h) for h in MAP_LEADS] for m in STYLE], list(STYLE), leads, lat, lon,
+        maps([[get(m, "bias", h) for h in MAP_LEADS] for m in score], list(score), leads, lat, lon,
              f"{var} bias, forecast − CERRA ({UNIT[var]})", OUT / f"bias_{var}.png")
-        others = ["GNN", "Transformer"]
-        maps([[get(m, "rmse", h) - get("GraphTransformer", "rmse", h) for h in MAP_LEADS] for m in others],
-             others, leads, lat, lon, f"{var} RMSE minus GraphTransformer ({UNIT[var]})", OUT / f"rmse_diff_{var}.png")
+        pairs = [(a, b) for a, b in PAIRS if a in score and b in score]
+        if pairs:
+            maps([[get(a, "rmse", h) - get(b, "rmse", h) for h in MAP_LEADS] for a, b in pairs],
+                 [f"{a}\n− {b}" for a, b in pairs], leads, lat, lon, f"{var} RMSE difference ({UNIT[var]})",
+                 OUT / f"rmse_diff_{var}.png")
     print("saved " + ", ".join(sorted(p.name for p in OUT.glob("*.png"))))
 
 

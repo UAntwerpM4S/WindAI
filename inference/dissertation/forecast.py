@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""36 h forecasts for the test year with one of the three fine-tuned architectures.
+"""36 h forecasts for the test year with one of the fine-tuned models.
 
-    python inference/dissertation/forecast.py GNN 1        # one forecast, as a test
-    python inference/dissertation/forecast.py GNN          # all of them
+    python inference/dissertation/forecast.py GraphTransformer 1   # one forecast, as a test
+    python inference/dissertation/forecast.py GraphTransformer     # all of them
 
 Writes inference/dissertation/<model>/forecast_<init>.nc: the 12 leads +3 .. +36 h on the CERRA
 cells, VARIABLES only. Existing files are skipped, so it can be stopped and restarted. A forecast is
@@ -20,7 +20,7 @@ import pandas as pd
 import xarray as xr
 import yaml
 
-MODELS = ("GNN", "GraphTransformer", "Transformer")
+MODELS = ("GraphTransformer", "Transformer", "GraphTransformerMAE", "TransformerMAE")
 VARIABLES = ["ws10", "ws100", "t2m", "msl", "z_500", "t_850", "q_700",   # scored
              "wdir10_cos", "wdir10_sin", "wdir100_cos", "wdir100_sin"]   # input of a power model, not scored
 LEAD_TIME = 36

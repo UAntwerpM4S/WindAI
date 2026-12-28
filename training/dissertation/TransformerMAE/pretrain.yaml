@@ -1,7 +1,7 @@
-# GNN: GNN encoder, processor and decoder.
+# TransformerMAE, trained with the mean absolute error: transformer processor (window attention), graph transformer encoder and decoder.
 # Stage 1 of 2: single-step training from scratch, 150,000 steps.
-# GNN, GraphTransformer and Transformer differ only in the processor/encoder/decoder
-# blocks (and output paths/names); data, graph, loss and schedule are identical.
+# GraphTransformer and Transformer differ only in the processor/encoder/decoder blocks
+# (and output paths/names); the MAE versions differ from these only in training_loss.
 
 defaults:
   - _self_
@@ -28,7 +28,7 @@ system:
     warm_start: null
 
   output:
-    root: /mnt/weatherloss/WindPower/training/dissertation/GNN/pretrain
+    root: /mnt/weatherloss/WindPower/training/dissertation/TransformerMAE/pretrain
     logs:
       root: logs
       wandb: wandb
@@ -370,7 +370,7 @@ diagnostics:
       authentication: false
       log_model: false
       tracking_uri: "file:${system.output.root}/${system.output.logs.root}/${system.output.logs.mlflow}"
-      experiment_name: GNN_pretrain
+      experiment_name: TransformerMAE_pretrain
       project_name: dissertation
       save_dir: null
       system: true
@@ -507,30 +507,40 @@ model:
       bias: false
 
   processor:
-    _target_: anemoi.models.layers.processor.GNNProcessor
-    trainable_size: ${model.trainable_parameters.hidden2hidden}
-    sub_graph_edge_attributes: ${model.attributes.edges}
+    _target_: anemoi.models.layers.processor.TransformerProcessor
     num_layers: 8
     num_chunks: 2
-    mlp_extra_layers: 0
+    mlp_hidden_ratio: 2
+    num_heads: 8
+    window_size: 512
+    dropout_p: 0.0
+    attention_implementation: flash_attention
+    qk_norm: false
+    softcap: 0.0
+    use_alibi_slopes: false
     cpu_offload: ${model.cpu_offload}
     layer_kernels: ${model.layer_kernels}
 
   encoder:
-    _target_: anemoi.models.layers.mapper.GNNForwardMapper
+    _target_: anemoi.models.layers.mapper.GraphTransformerForwardMapper
     trainable_size: ${model.trainable_parameters.data2hidden}
     sub_graph_edge_attributes: ${model.attributes.edges}
     num_chunks: 1
-    mlp_extra_layers: 0
+    mlp_hidden_ratio: 2
+    num_heads: 8
+    qk_norm: false
     cpu_offload: ${model.cpu_offload}
     layer_kernels: ${model.layer_kernels}
 
   decoder:
-    _target_: anemoi.models.layers.mapper.GNNBackwardMapper
+    _target_: anemoi.models.layers.mapper.GraphTransformerBackwardMapper
     trainable_size: ${model.trainable_parameters.hidden2data}
     sub_graph_edge_attributes: ${model.attributes.edges}
     num_chunks: 1
-    mlp_extra_layers: 0
+    mlp_hidden_ratio: 2
+    num_heads: 8
+    initialise_data_extractor_zero: false
+    qk_norm: false
     cpu_offload: ${model.cpu_offload}
     layer_kernels: ${model.layer_kernels}
 
@@ -597,7 +607,7 @@ training:
   loss_gradient_scaling: false
 
   training_loss:
-    _target_: anemoi.training.losses.MSELoss
+    _target_: anemoi.training.losses.MAELoss
     scalers: ['pressure_level', 'general_variable', 'node_weights', 'nan_mask_weights']
     ignore_nans: true
 

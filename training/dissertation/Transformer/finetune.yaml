@@ -1,8 +1,8 @@
 # Transformer: transformer processor (window attention), graph transformer encoder and decoder.
 # Stage 2 of 2: rollout fine-tuning, 7,500 steps; the rollout grows by one 3 h step
 # every 1000 steps, from 1 to 8. Starts from the last pretrain checkpoint (system.input.warm_start).
-# GNN, GraphTransformer and Transformer differ only in the processor/encoder/decoder
-# blocks (and output paths/names); data, graph, loss and schedule are identical.
+# GraphTransformer and Transformer differ only in the processor/encoder/decoder blocks
+# (and output paths/names); the MAE versions differ from these only in training_loss.
 
 defaults:
   - _self_

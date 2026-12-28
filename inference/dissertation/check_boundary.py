@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is the ERA5 boundary refreshed at every step of a real forecast?
 
-    python inference/dissertation/check_boundary.py GNN
+    python inference/dissertation/check_boundary.py GraphTransformer
 
 Runs one 36 h forecast through anemoi-inference itself and compares what the model receives at each
 step with the dataset at that time. Boundary cells must equal ERA5 exactly; the CERRA cells must

@@ -1,7 +1,7 @@
 # Transformer: transformer processor (window attention), graph transformer encoder and decoder.
 # Stage 1 of 2: single-step training from scratch, 150,000 steps.
-# GNN, GraphTransformer and Transformer differ only in the processor/encoder/decoder
-# blocks (and output paths/names); data, graph, loss and schedule are identical.
+# GraphTransformer and Transformer differ only in the processor/encoder/decoder blocks
+# (and output paths/names); the MAE versions differ from these only in training_loss.
 
 defaults:
   - _self_
