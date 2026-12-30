@@ -28,9 +28,10 @@ import pandas as pd
 import xarray as xr
 from anemoi.datasets import open_dataset
 
-MODELS = ["GraphTransformer", "Transformer", "GraphTransformerMAE", "TransformerMAE"]
+MODELS = ["GraphTransformer", "Transformer", "GraphTransformerMAE", "TransformerMAE", "Transformer1024"]
 PAIRS = [("Transformer", "GraphTransformer"), ("GraphTransformerMAE", "GraphTransformer"),
-         ("TransformerMAE", "Transformer"), ("TransformerMAE", "GraphTransformerMAE")]
+         ("TransformerMAE", "Transformer"), ("TransformerMAE", "GraphTransformerMAE"),
+         ("Transformer1024", "Transformer"), ("Transformer1024", "GraphTransformer")]
 VARS = ["ws10", "ws100", "t2m", "msl", "z_500", "t_850", "q_700"]
 LEADS = list(range(3, 37, 3))
 PERCENTILE = 95

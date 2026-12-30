@@ -26,11 +26,13 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "figures"
-# colour = architecture, dashed = trained with MAE
+# colour = architecture, dashed = trained with MAE, dotted = attention window 1024
 STYLE = {"GraphTransformer": ("#f47230", "s", "-"), "Transformer": ("#00b894", "^", "-"),
-         "GraphTransformerMAE": ("#f47230", "s", "--"), "TransformerMAE": ("#00b894", "^", "--")}
+         "GraphTransformerMAE": ("#f47230", "s", "--"), "TransformerMAE": ("#00b894", "^", "--"),
+         "Transformer1024": ("#00b894", "v", ":")}
 PAIRS = [("Transformer", "GraphTransformer"), ("GraphTransformerMAE", "GraphTransformer"),
-         ("TransformerMAE", "Transformer"), ("TransformerMAE", "GraphTransformerMAE")]
+         ("TransformerMAE", "Transformer"), ("TransformerMAE", "GraphTransformerMAE"),
+         ("Transformer1024", "Transformer"), ("Transformer1024", "GraphTransformer")]
 UNIT = {"ws10": "m/s", "ws100": "m/s", "t2m": "K", "msl": "Pa", "z_500": "m²/s²", "t_850": "K", "q_700": "g/kg"}
 SCALE = {"q_700": 1000}                 # kg/kg -> g/kg
 WINDS = ["ws10", "ws100"]

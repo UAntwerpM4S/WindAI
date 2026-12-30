@@ -20,7 +20,8 @@ import pandas as pd
 import xarray as xr
 import yaml
 
-MODELS = ("GraphTransformer", "Transformer", "GraphTransformerMAE", "TransformerMAE")
+MODELS = ("GraphTransformer", "Transformer", "GraphTransformerMAE", "TransformerMAE",
+          "Transformer1024")
 VARIABLES = ["ws10", "ws100", "t2m", "msl", "z_500", "t_850", "q_700",   # scored
              "wdir10_cos", "wdir10_sin", "wdir100_cos", "wdir100_sin"]   # input of a power model, not scored
 LEAD_TIME = 36
